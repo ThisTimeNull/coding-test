@@ -1,27 +1,18 @@
 from collections import deque
 import math
 
-MAX_PERCENT = 100
 def solution(progresses, speeds):
     answer = []
-    needed_days = []
-    for p, s in zip(progresses, speeds):
-        needed_days.append(math.ceil((MAX_PERCENT - p) / s))
-        
-    q = deque(needed_days)
-    while q:
-        max_day = q.popleft()
-        current_count = 1
-        
-        while q:
-            next_day = q[0]
-            
-            if next_day <= max_day:
-                q.popleft()
-                current_count += 1
-            else:
-                break
     
-        answer.append(current_count)
-    
+    cnt_queue = deque([math.ceil((100 - progress) / speed) for progress, speed in zip(progresses, speeds)])
+    while cnt_queue:
+        head_cnt = cnt_queue.popleft()
+        tmp_result = 1
+        
+        while cnt_queue and cnt_queue[0] <= head_cnt:
+            cnt_queue.popleft()
+            tmp_result += 1
+        
+        answer.append(tmp_result)
+        
     return answer
