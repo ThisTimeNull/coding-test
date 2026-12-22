@@ -1,16 +1,15 @@
-# 큰 순서 [6, 5, 3, 1, 0]
-# 1번째 논문 인용 6 → 1편 이상이 1회 이상 → h = 1 OK
-# 2번째 논문 인용 5 → 2편 이상이 2회 이상 → h = 2 OK
-# 3번째 논문 인용 3 → 3편 이상이 3회 이상 → h = 3 OK
-# 4번째 논문 인용 1 → 4회 이상인 논문이 4편이 안 됨 → 멈춤
+# 내림차순 정렬(그리디)
+# 6,5,3,1,0 => 큰값은 무조건 이후값보다 큼
+# 1편 인용, 2편 인용, 3편 인용, ... 흐름
+# (6,1),(5,2),(3,3),(4,1),(5,0) => h=3 : 3번 이상 인용된 논문이 3편 이상
 def solution(citations):
     citations.sort(reverse=True)
     
     answer = 0
-    for i,c in enumerate(citations):
-        num = i+1
-        
-        if c >= num:
-            answer += 1
-    
+    for i,c in enumerate(citations, 1):
+        if c >= i:
+            answer = i
+        else:
+            break
+
     return answer
