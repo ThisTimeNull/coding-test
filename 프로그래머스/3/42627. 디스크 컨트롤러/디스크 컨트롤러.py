@@ -1,29 +1,26 @@
 import heapq
 from collections import deque
-
-# 작업 소요시간이 짧음 > 요청 시각이 빠름 > 작업 번호가 작음
+# 대기큐, 우선순위(소요시간, 요청 시각, 번호 순), 한 번 시작하면 끝날 때까지 진행
+# 리턴값 : 모든 요청 작업의 반환 시간의 평균
 def solution(jobs):
-    # 아직 요청 전인 작업
-    yet_jobs = deque(
-        sorted((request, i, spend) for i, (request,spend) in enumerate(jobs))
-    )
-    waiting_jobs = [] # 대기 작업(힙)
-    time = 0 # 현재까지 진행된 시각
-    total = 0 # 반환 시간의 합
+    jobs = deque(sorted([[request, spend, i] for i, (request, spend) in enumerate(jobs)]))
+    waiting = [] # 최소힙
+    time = 0
+    result = []
     
-    while yet_jobs or waiting_jobs:
-        # 1. 요청시각이 time에 도달한 작업들은 모두 힙으로 이동
-        while yet_jobs and yet_jobs[0][0] <= time:
-            request, i, spend = yet_jobs.popleft()
-            heapq.heappush(waiting_jobs, (spend, request, i))
-            
-        # 2. 기다리는 작업이 있으면 1등으로 처리
-        if waiting_jobs:
-            spend, request, i = heapq.heappop(waiting_jobs)
+    # jobs 또는 waiting이 채워져있는한 끝나지 않음
+    while jobs or waiting:
+        # 우선 jobs에서 요청시각이 time보다 작을 경우 대기힙에 다 넣기
+        while jobs and jobs[0][0] <= time:
+            request, spend, num = jobs.popleft()
+            heapq.heappush(waiting, [spend, request, num])
+        # 힙에 데이터 있으면 하나 추출해서 time을 그만큼 증가시키고 결과값 저장
+        if waiting:
+            spend, request, num = heapq.heappop(waiting)
             time += spend
-            total += (time - request)
-        # 3. 기다리는 작업이 없으면 단순히 1초 흘려보내기
+            result.append(time-request)
         else:
+            # 힙에 데이터가 없으면 시간+1
             time += 1
     
-    return (total // len(jobs))
+    return (sum(result) // len(result))
