@@ -1,35 +1,53 @@
+# 우선 최소힙 & 최대힙 필요
+# I 숫자 => 두 힙(최대/최소) 모두 값 추가
+# D 1 => 최대힙에서 값을 제거 & 최소힙에서 값 제거할 수 있도록 제거할 값 보관
+# D -1 => 최소힙에서 값을 제거 & 최대힙에서 값 제거 가능하도록 제거할 값 보관
 import heapq
-from collections import deque
 
-def clean(heap, memo):
-    while heap and memo.get(heap[0],0) > 0:
-        num = heapq.heappop(heap)
-        memo[num] -= 1
+def clean(heap, tmp):
+    while heap and (heap[0] in tmp):
+        tmp.remove(heap[0])
+        heapq.heappop(heap)
 
 def solution(operations):
     min_heap, max_heap = [], []
-    min_memo, max_memo = {}, {}
+    min_tmp, max_tmp = [], []
     
-    for op in operations:
-        first, second = op.split(' ')
+    # 명령어 연산
+    for operation in operations:
+        op, num = operation.split(' ')
+        num = int(num)
         
-        if first == "I":
-            num = int(second)
+        if op == 'I':
             heapq.heappush(min_heap, num)
             heapq.heappush(max_heap, -num)
-        elif second == "1":
-            clean(max_heap, max_memo)
-            if max_heap:
-                num = -(heapq.heappop(max_heap))
-                min_memo[num] = min_memo.get(num, 0) + 1
-        else:
-            clean(min_heap, min_memo)
-            if min_heap:
-                num = heapq.heappop(min_heap)
-                max_memo[-num] = max_memo.get(-num, 0) + 1
+        elif op == 'D':
+            if num == 1:
+                clean(max_heap, max_tmp)
+                
+                if max_heap:
+                    max_num = heapq.heappop(max_heap)
+                    min_tmp.append(-max_num)
+            elif num == -1:
+                clean(min_heap, min_tmp)
+                
+                if min_heap:
+                    min_num = heapq.heappop(min_heap)
+                    max_tmp.append(-min_num)
     
-    # 마지막으로 두 힙 모두 청소
-    clean(min_heap, min_memo)
-    clean(max_heap, max_memo)
+    # 결과 계산
+    result = []
+    clean(min_heap, min_tmp)
+    clean(max_heap, max_tmp)
     
-    return [-max_heap[0], min_heap[0]] if (min_heap and max_heap) else [0,0]
+    if len(max_heap):
+        result.append(-max_heap[0])
+    else:
+        result.append(0)
+
+    if len(min_heap):
+        result.append(min_heap[0])
+    else:
+        result.append(0)
+    
+    return result
